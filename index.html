@@ -429,6 +429,54 @@ form.qform{display:block;padding:30px}
 @keyframes askf{0%{box-shadow:0 0 0 0 rgba(59,130,246,.7)}100%{box-shadow:0 0 0 18px rgba(59,130,246,0)}}
 @media (max-width:980px){.askgrid{grid-template-columns:1fr}}
 @media (max-width:560px){.row2,.qs{grid-template-columns:1fr}form.qform{padding:22px}.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}.chip{flex:none}}
+
+/* service detail popup (v18) */
+.card[data-svc]{cursor:pointer}
+.card .more{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:13px;font-weight:600;color:var(--redSoft)}
+.card .more svg{width:14px;height:14px;transition:transform .3s var(--ease)}
+.card[data-svc]:hover .more svg,.card[data-svc]:focus-visible .more svg{transform:translateX(3px)}
+.card[data-svc]:focus-visible{outline:2px solid var(--redSoft);outline-offset:3px;border-radius:20px}
+#smodal{margin:auto;width:min(1000px,94vw);max-height:min(720px,92vh);background:#0c0c0c;color:#fff;border:1px solid var(--line2);border-radius:22px;padding:0;overflow:hidden}
+#smodal[open]{animation:smIn .45s var(--ease)}
+#smodal::backdrop{background:rgba(0,0,0,.78);backdrop-filter:blur(6px)}
+@keyframes smIn{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
+html.sm-lock{overflow:hidden}
+.sm-in{display:grid;grid-template-columns:38% 1fr;max-height:min(720px,92vh)}
+.sm-ph{position:relative;min-height:100%;background:#000}
+.sm-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:saturate(.85)}
+.sm-ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.75))}
+.sm-num{position:absolute;left:24px;bottom:22px;z-index:1;font-size:13px;color:var(--t2);font-weight:500}
+.sm-body{padding:36px 36px 30px;overflow-y:auto;display:flex;flex-direction:column;gap:18px}
+.sm-x{position:absolute;top:14px;right:14px;z-index:2;width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:rgba(0,0,0,.55);color:#fff;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(4px)}
+.sm-x:hover{background:var(--red);border-color:var(--red)}
+.sm-x svg{width:18px;height:18px}
+.sm-body .kicker{margin-bottom:-6px;color:var(--redSoft)}
+.sm-body h3{font-size:clamp(24px,2.4vw,30px);padding-right:40px}
+.sm-sum{color:var(--t2);font-size:16px;max-width:52ch}
+.sm-ben{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sm-ben li{display:flex;gap:12px;align-items:flex-start;background:var(--s2);border:1px solid var(--line);border-radius:14px;padding:14px}
+.sm-ben .ic{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:rgba(37,99,235,.16);color:var(--red2)}
+.sm-ben .ic svg{width:18px;height:18px}
+.sm-ben b{display:block;font-size:14px;font-weight:600;line-height:1.3}
+.sm-ben small{display:block;color:var(--t3);font-size:13px;line-height:1.45;margin-top:3px}
+.sm-del{display:flex;gap:12px;align-items:flex-start;border-left:2px solid var(--red);padding:2px 0 2px 14px}
+.sm-del span{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--t3);white-space:nowrap;padding-top:2px}
+.sm-del p{font-size:15px;color:#fff}
+.sm-tags{list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.sm-tags li{font-size:12px;color:var(--t2);border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.sm-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+@media (max-width:760px){
+ #smodal{width:100vw;max-width:100vw;max-height:94vh;margin:auto auto 0;border-radius:22px 22px 0 0;border-bottom:0}
+ #smodal[open]{animation:smUp .4s var(--ease)}
+ @keyframes smUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+ .sm-in{display:block;max-height:94vh;overflow-y:auto}
+ .sm-ph{height:170px;min-height:0}
+ .sm-body{padding:24px 20px 28px;overflow:visible}
+ .sm-ben{grid-template-columns:1fr}
+ .sm-del{flex-direction:column;gap:4px}
+ .sm-cta .btn{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){#smodal[open]{animation:none}}
 </style>
 </head>
 <body>
@@ -753,6 +801,21 @@ form.qform{display:block;padding:30px}
  <video id="vmvideo" controls playsinline muted></video>
  <p class="vm-note">Animated demo made by VigiSol. Not real customer footage.</p>
 </dialog>
+<dialog id="smodal" aria-labelledby="sm-title">
+ <div class="sm-in">
+  <div class="sm-ph"><img id="sm-img" src="" alt=""><span class="sm-num" id="sm-num"></span></div>
+  <div class="sm-body">
+   <div class="kicker">Service</div>
+   <h3 id="sm-title"></h3>
+   <p class="sm-sum" id="sm-sum"></p>
+   <ul class="sm-ben" id="sm-ben"></ul>
+   <div class="sm-del"><span>What we deliver</span><p id="sm-del"></p></div>
+   <ul class="sm-tags" id="sm-tags" aria-label="Topics"></ul>
+   <div class="sm-cta"><a class="btn btn-red" href="#contact" id="sm-go">Contact us about this<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="btn btn-line" href="#ask" id="sm-demo">Watch a demo</a></div>
+  </div>
+ </div>
+ <button type="button" class="sm-x" id="smclose" aria-label="Close service details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+</dialog>
 </main>
 
 <footer><div class="wrap">
@@ -781,7 +844,93 @@ const svc=[
  ['edge','Research and technical consultancy','Feasibility studies, technical reviews and help choosing the right approach.',['Feasibility','Reviews','Papers'],'Close-up of a circuit board'],
  ['fyp','FYP mentorship','Guidance for final-year students building AI and software projects.',['Students','Supervision'],'Students working together around a laptop']
 ];
-$('svcgrid').innerHTML=svc.map((s,i)=>`<article class="card rv" style="--d:${(i%4)*.08}s"><div class="ph"><img src="${s[0]}.jpg" alt="${esc(s[4])}" loading="lazy" width="390" height="290"></div><div class="cb"><h3>${esc(s[1])}</h3><p>${esc(s[2])}</p><ul>${s[3].map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></article>`).join('');
+$('svcgrid').innerHTML=svc.map((s,i)=>`<article class="card rv" style="--d:${(i%4)*.08}s" data-svc="${i}" tabindex="0" role="button" aria-haspopup="dialog" aria-label="${esc(s[1])}: view details"><div class="ph"><img src="${s[0]}.jpg" alt="${esc(s[4])}" loading="lazy" width="390" height="290"></div><div class="cb"><h3>${esc(s[1])}</h3><p>${esc(s[2])}</p><ul>${s[3].map(t=>`<li>${esc(t)}</li>`).join('')}</ul><span class="more" aria-hidden="true">View details<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div></article>`).join('');
+/* service detail popup (v18) */
+(function(){
+ const SI={
+  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  text:'<path d="M4 6h16M4 12h10M4 18h13"/>',
+  chart:'<path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>',
+  check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  wifi:'<path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0M5 13a10 10 0 0 1 5-2.7M19 13a10 10 0 0 0-2-1.6M12 20h.01"/>',
+  coin:'<circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v12"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>',
+  zone:'<path d="M4 4h6M4 4v6M20 4h-6M20 4v6M4 20h6M4 20v-6M20 20h-6M20 20v-6"/><circle cx="12" cy="12" r="2.5"/>',
+  walk:'<circle cx="13" cy="4" r="2"/><path d="m9 21 2-6 3 3v3M7 12l2-4 4 1 2 3 3 1M11 15l-1-5"/>',
+  cam:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',
+  grid:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+  phone:'<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
+  plug:'<path d="M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-12 0V8zM12 17v5"/>',
+  tool:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6z"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  flow:'<circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M7.5 6H14a3 3 0 0 1 3 3v6.5"/>',
+  scan:'<path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3M7 12h10"/>',
+  flask:'<path d="M9 3h6M10 3v6L4 19a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2l-6-10V3"/>',
+  heart:'<path d="M20.8 5.6a5 5 0 0 0-7.1 0L12 7.3l-1.7-1.7a5 5 0 0 0-7.1 7.1L12 21.5l8.8-8.8a5 5 0 0 0 0-7.1z"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  chip:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+  doc:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>',
+  bulb:'<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  code:'<path d="m8 8-5 4 5 4M16 8l5 4-5 4M14 4l-4 16"/>',
+  mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/>'
+ };
+ /* summary, 4 benefits [icon, title, line], what we deliver, contact topic */
+ const D=[
+  ['Custom AI models built around your data and your problem.',
+   [['eye','Computer vision','Detect, count and classify objects in images and video.'],['text','Text and NLP','Sort, search and summarise documents and messages.'],['chart','Prediction','Forecast demand, risk or failures from past records.'],['check','Tested before handover','Measured on fresh data so you know how well it works.']],
+   'A trained model, a short test report and the code or API to run it.','Custom AI or software project'],
+  ['Run AI on a small box on site, with no cloud server needed.',
+   [['bolt','Real-time speed','Models compressed with TensorRT to run fast on Jetson.'],['lock','Private by design','Video is processed on site and never has to leave.'],['wifi','Works offline','Keeps running even when the internet drops.'],['coin','Lower running cost','No monthly cloud GPU bills.']],
+   'An optimised model installed on Jetson hardware, ready to run on site.','Custom AI or software project'],
+  ['Turn the cameras you already have into a smart monitoring system.',
+   [['users','People counting','Footfall and occupancy by hour, day and area.'],['zone','Zone alerts','Instant alert when someone enters a restricted area.'],['walk','Behaviour detection','Loitering, crowding and unusual movement.'],['cam','Uses your cameras','Works with standard IP cameras and recorders.']],
+   'Analytics running on your cameras, with live alerts and a simple dashboard.','Custom AI or software project'],
+  ['Web apps and dashboards that put AI results in front of your team.',
+   [['grid','Dashboards','Live charts and reports your managers can read at a glance.'],['phone','Web apps','Custom tools that work on desktop and mobile.'],['plug','APIs','Connect AI results to the systems you already use.'],['tool','Support after launch','Fixes and updates once you go live.']],
+   'A working web app or dashboard, with source code and a handover session.','Custom AI or software project'],
+  ['Turn your records into clear reports and cut repeated manual work.',
+   [['chart','Data analysis','Find trends in sales, stock or operations data.'],['mail','Automated reports','Scheduled reports sent straight to your inbox.'],['flow','Workflow automation','Move data between tools without copy and paste.'],['check','Clean data','Duplicates and errors fixed at the source.']],
+   'Reports, dashboards and automations that run on their own.','Custom AI or software project'],
+  ['Research tools that help read medical images such as X-rays.',
+   [['scan','Medical image analysis','Models that highlight areas of interest on X-rays and scans.'],['flask','Research support','Dataset preparation, labelling and model evaluation.'],['heart','Supports experts','Built to assist clinicians and researchers, not replace them.'],['lock','Privacy minded','Works with anonymised data.']],
+   'A research prototype with evaluation results and full documentation.','Research or consultancy'],
+  ['Expert advice before you build, so you choose the right approach.',
+   [['search','Feasibility studies','Can AI solve this, how well, and at what cost.'],['doc','Technical reviews','An honest review of your current system or model.'],['chip','Hardware and tools','Help choosing cameras, edge devices and software.'],['bulb','Research papers','Support with experiments, results and write-up.']],
+   'A clear written report with findings, options and next steps.','Research or consultancy'],
+  ['Guidance for final-year students building AI and software projects.',
+   [['bulb','Idea and scope','Pick a project that is strong and doable in time.'],['cal','Regular check-ins','Steady guidance from proposal to final submission.'],['code','Hands-on help','Datasets, models, code and debugging.'],['mic','Report and viva prep','Documentation and presentation practice.']],
+   'Step-by-step mentoring from project proposal to final defence.','FYP mentorship']
+ ];
+ const dlg=$('smodal'),grid=$('svcgrid');if(!dlg||!grid)return;
+ const ico=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SI[k]||SI.check}</svg>`;
+ let cur=0,opener=null;
+ function fill(i){const s=svc[i],d=D[i];cur=i;
+  $('sm-img').src=s[0]+'.jpg';$('sm-img').alt=s[4];
+  $('sm-num').textContent=String(i+1).padStart(2,'0')+' / '+String(svc.length).padStart(2,'0');
+  $('sm-title').textContent=s[1];$('sm-sum').textContent=d[0];
+  $('sm-ben').innerHTML=d[1].map(b=>`<li><span class="ic">${ico(b[0])}</span><span><b>${esc(b[1])}</b><small>${esc(b[2])}</small></span></li>`).join('');
+  $('sm-del').textContent=d[2];
+  $('sm-tags').innerHTML=s[3].map(t=>`<li>${esc(t)}</li>`).join('');
+  dlg.querySelector('.sm-body').scrollTop=0;const inn=dlg.querySelector('.sm-in');if(inn)inn.scrollTop=0}
+ function open(i,el){opener=el||null;fill(i);document.documentElement.classList.add('sm-lock');if(dlg.showModal)dlg.showModal();else dlg.setAttribute('open','');$('smclose').focus()}
+ function close(){if(dlg.close&&dlg.open)dlg.close();else{dlg.removeAttribute('open');done()}}
+ function done(){document.documentElement.classList.remove('sm-lock');if(opener&&document.activeElement===document.body)opener.focus({preventScroll:true})}
+ dlg.addEventListener('close',done);
+ grid.addEventListener('click',e=>{const c=e.target.closest('[data-svc]');if(c)open(+c.dataset.svc,c)});
+ grid.addEventListener('keydown',e=>{const c=e.target.closest('[data-svc]');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(+c.dataset.svc,c)}});
+ $('smclose').addEventListener('click',close);
+ dlg.addEventListener('click',e=>{if(e.target===dlg)close()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dlg.hasAttribute('open')&&!dlg.showModal)close()});
+ $('sm-go').addEventListener('click',()=>{const sel=$('fi'),msg=$('fm'),topic=D[cur][3];
+  if(sel)[...sel.options].forEach(o=>{if(o.text===topic)sel.value=o.value||o.text});
+  if(msg&&!msg.value.trim())msg.value='I am interested in: '+svc[cur][1]+'. ';
+  opener=null;close()});
+ $('sm-demo').addEventListener('click',()=>{opener=null;close()});
+})();
+
 
 /* industries */
 const I={
